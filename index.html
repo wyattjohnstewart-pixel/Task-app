@@ -6,26 +6,85 @@
 <title>My Planner</title>
 
 <style>
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --text: #172033;
+  --muted: #667085;
+  --border: #d0d5dd;
+  --divider: #eaecf0;
+  --card-border: transparent;
+  --shadow: rgba(0,0,0,.08);
+  --primary: #1976d2;
+  --primary-text: #ffffff;
+  --accent: #1976d2;
+  --soft: #e3f2fd;
+  --soft-text: #1565c0;
+  --soft-alt: #e3f2fd;
+  --soft-alt-text: #1565c0;
+  --danger: #e53935;
+  --danger-soft: #fdecea;
+  --danger-text: #c62828;
+  --hover: #f0f4fa;
+  --income: #16803c;
+  --expense: #c62828;
+  --overlay: rgba(0,0,0,.45);
+}
+
+/* Dark mode: black background, red and green buttons */
+:root.dark {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #111111;
+  --text: #f5f5f5;
+  --muted: #a3a3a3;
+  --border: #3a3a3a;
+  --divider: #262626;
+  --card-border: #262626;
+  --shadow: rgba(0,0,0,.6);
+  --primary: #1e9e46;
+  --accent: #3ddc6b;
+  --soft: #2a1212;
+  --soft-text: #ff6262;
+  --soft-alt: #0f2a18;
+  --soft-alt-text: #5be07f;
+  --danger: #d92d2d;
+  --danger-soft: #2a1212;
+  --danger-text: #ff6262;
+  --hover: #1c1c1c;
+  --income: #4cd964;
+  --expense: #ff6262;
+  --overlay: rgba(0,0,0,.75);
+}
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+.setting-hidden {
+  display: none !important;
 }
 
 body {
   margin: 0;
   padding: 0 0 80px 0;
   font-family: Arial, sans-serif;
-  background: #f4f7fb;
-  color: #172033;
+  background: var(--bg);
+  color: var(--text);
 }
 
 header {
   min-height: 76px;
-  background: white;
+  background: var(--surface);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 12px 18px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  box-shadow: 0 2px 8px var(--shadow), 0 0 0 1px var(--card-border);
   position: sticky;
   top: 0;
   z-index: 900;
@@ -34,13 +93,13 @@ header {
 .header-left {
   text-align: left;
   font-size: 13px;
-  color: #667085;
+  color: var(--muted);
 }
 
 .header-time {
   font-size: 17px;
   font-weight: bold;
-  color: #172033;
+  color: var(--text);
 }
 
 .header-title {
@@ -53,12 +112,217 @@ header {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-weight: bold;
+  cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 4px;
+  border-radius: 24px;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
 }
 
-.profile-icon {
-  font-size: 22px;
+.header-profile:hover {
+  background: var(--hover);
+}
+
+#profileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 110px;
+}
+
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--soft-alt) center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 4000;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  margin: 0;
+  text-align: center;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.profile-preview {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--soft-alt) center / cover no-repeat;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 54px;
+}
+
+.photo-button {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--soft-alt);
+  color: var(--soft-alt-text);
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 0 4px 14px;
+  border: none;
+  font-family: inherit;
+}
+
+.photo-button.remove {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.settings {
+  text-align: left;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.settings-title {
+  margin: 0 0 2px;
+  font-size: 18px;
+}
+
+.settings-note {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.settings-heading {
+  margin: 16px 0 2px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.setting-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.setting-row select {
+  width: auto;
+  margin: 0;
+  padding: 8px;
+  color: var(--text);
+}
+
+input.switch {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 46px;
+  height: 26px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 13px;
+  background: var(--border);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+
+input.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform .2s;
+}
+
+input.switch:checked {
+  background: var(--primary);
+}
+
+input.switch:checked::after {
+  transform: translateX(20px);
+}
+
+.danger-button {
+  width: 100%;
+  margin-top: 10px;
+  border: none;
+  border-radius: 9px;
+  padding: 12px;
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.danger-button.confirming {
+  background: var(--danger);
+  color: #ffffff;
 }
 
 .page {
@@ -82,11 +346,11 @@ h2 {
 }
 
 .card {
-  background: white;
+  background: var(--surface);
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 16px;
-  box-shadow: 0 3px 12px rgba(0,0,0,.08);
+  box-shadow: 0 3px 12px var(--shadow), 0 0 0 1px var(--card-border);
 }
 
 .add-button {
@@ -95,8 +359,8 @@ h2 {
   border: none;
   border-radius: 10px;
   padding: 13px;
-  background: #1976d2;
-  color: white;
+  background: var(--primary);
+  color: var(--primary-text);
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
@@ -116,10 +380,11 @@ select {
   width: 100%;
   padding: 12px;
   margin-bottom: 10px;
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--border);
   border-radius: 9px;
   font-size: 15px;
-  background: white;
+  background: var(--surface);
+  color: var(--text);
 }
 
 .preset-row {
@@ -133,8 +398,8 @@ select {
   padding: 10px;
   border: none;
   border-radius: 8px;
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--soft);
+  color: var(--soft-text);
   font-weight: bold;
   cursor: pointer;
 }
@@ -144,8 +409,8 @@ select {
   border: none;
   border-radius: 9px;
   padding: 12px;
-  background: #1976d2;
-  color: white;
+  background: var(--primary);
+  color: var(--primary-text);
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
@@ -153,11 +418,11 @@ select {
 
 .item {
   position: relative;
-  background: white;
+  background: var(--surface);
   border-radius: 13px;
   padding: 14px;
   margin-bottom: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  box-shadow: 0 2px 8px var(--shadow), 0 0 0 1px var(--card-border);
 }
 
 .item-row {
@@ -171,6 +436,7 @@ select {
   height: 20px;
   margin: 1px 0 0;
   flex-shrink: 0;
+  accent-color: var(--accent);
 }
 
 .item-content {
@@ -186,7 +452,7 @@ select {
 }
 
 .item-details {
-  color: #667085;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -204,15 +470,15 @@ select {
   border: none;
   border-radius: 7px;
   padding: 7px 12px;
-  background: #e53935;
-  color: white;
+  background: var(--danger);
+  color: #ffffff;
   font-size: 13px;
   cursor: pointer;
 }
 
 .empty {
   text-align: center;
-  color: #667085;
+  color: var(--muted);
   padding: 22px 10px;
 }
 
@@ -223,7 +489,7 @@ select {
   padding: 4px;
   font-size: 19px;
   font-weight: bold;
-  color: #172033;
+  color: var(--text);
   text-align: left;
   cursor: pointer;
 }
@@ -244,7 +510,7 @@ select {
 
 .transaction {
   padding: 10px 0;
-  border-bottom: 1px solid #eaecf0;
+  border-bottom: 1px solid var(--divider);
 }
 
 .transaction:last-child {
@@ -257,16 +523,21 @@ select {
 
 .transaction-meta {
   font-size: 13px;
-  color: #667085;
+  color: var(--muted);
   margin-top: 3px;
 }
 
+.transaction .delete-button {
+  margin-top: 8px;
+  padding: 5px 10px;
+}
+
 .money-in {
-  color: #16803c;
+  color: var(--income);
 }
 
 .money-out {
-  color: #c62828;
+  color: var(--expense);
 }
 
 .bottom-nav {
@@ -275,17 +546,18 @@ select {
   left: 0;
   right: 0;
   height: 68px;
-  background: white;
+  background: var(--surface);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  box-shadow: 0 -2px 10px rgba(0,0,0,.12);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  box-shadow: 0 -2px 10px var(--shadow), 0 0 0 1px var(--card-border);
   z-index: 1000;
 }
 
 .tab-button {
   border: none;
-  background: white;
-  color: #667085;
+  background: var(--surface);
+  color: var(--muted);
   font-size: 11px;
   font-weight: bold;
   cursor: pointer;
@@ -293,7 +565,7 @@ select {
 }
 
 .tab-button.active {
-  color: #1976d2;
+  color: var(--accent);
 }
 
 .tab-icon {
@@ -324,7 +596,7 @@ select {
 }
 
 .trash-animation {
-  position: absolute;
+  position: fixed;
   width: 32px;
   height: 32px;
   font-size: 28px;
@@ -376,6 +648,13 @@ select {
   }
 }
 </style>
+<script>
+try {
+  if (JSON.parse(localStorage.getItem("settings")).dark) {
+    document.documentElement.classList.add("dark");
+  }
+} catch (error) {}
+</script>
 </head>
 
 <body>
@@ -388,10 +667,10 @@ select {
 
   <div class="header-title">My Planner</div>
 
-  <div class="header-profile">
-    <span class="profile-icon">👤</span>
-    Profile
-  </div>
+  <button class="header-profile" id="profileButton" type="button">
+    <span class="profile-avatar" id="profileAvatar">👤</span>
+    <span id="profileName">Profile</span>
+  </button>
 </header>
 
 
@@ -407,6 +686,12 @@ select {
 
   <h3 class="section-title">💼 Work</h3>
   <div id="homeWork"></div>
+
+  <h3 class="section-title">⚽ Sports</h3>
+  <div id="homeSports"></div>
+
+  <h3 class="section-title">🏋️ Workout</h3>
+  <div id="homeWorkouts"></div>
 </section>
 
 
@@ -436,9 +721,11 @@ select {
 </section>
 
 
-<!-- HOMEWORK -->
-<section id="homework" class="page">
-  <h2>Homework</h2>
+<!-- WORK + HOMEWORK -->
+<section id="work" class="page">
+  <h2 id="workTitle">Homework &amp; Work</h2>
+
+  <h3 class="section-title">📚 Homework</h3>
 
   <button class="add-button" id="homeworkToggle">+ Add Homework</button>
 
@@ -472,12 +759,8 @@ select {
   </div>
 
   <div id="homeworkList"></div>
-</section>
 
-
-<!-- WORK -->
-<section id="work" class="page">
-  <h2>Work</h2>
+  <h3 class="section-title">💼 Work</h3>
 
   <button class="add-button" id="workToggle">+ Add Work</button>
 
@@ -508,6 +791,89 @@ select {
   </div>
 
   <div id="workList"></div>
+</section>
+
+
+<!-- SPORTS -->
+<section id="sports" class="page">
+  <h2 id="sportsTitle">Sports &amp; Workout</h2>
+
+  <h3 class="section-title">⚽ Sports</h3>
+
+  <button class="add-button" id="sportsToggle">+ Add Sports</button>
+
+  <div class="card form" id="sportsForm">
+
+    <input id="sportsName" type="text" placeholder="Sport / Team">
+
+    <input id="sportsLocation" type="text" placeholder="Location">
+
+    <select id="sportsType">
+      <option value="Practice" selected>Practice</option>
+      <option value="Game">Game</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <div class="preset-row">
+      <button class="preset-button" id="sportsToday" type="button">
+        Today
+      </button>
+
+      <button class="preset-button" id="sportsTomorrow" type="button">
+        Tomorrow
+      </button>
+    </div>
+
+    <input id="sportsDate" type="date">
+
+    <input id="sportsStart" type="time">
+    <input id="sportsEnd" type="time">
+
+    <button class="save-button" id="sportsSave" type="button">
+      Add Sports
+    </button>
+  </div>
+
+  <div id="sportsList"></div>
+
+  <h3 class="section-title">🏋️ Workout</h3>
+
+  <button class="add-button" id="workoutToggle">+ Add Workout</button>
+
+  <div class="card form" id="workoutForm">
+
+    <input id="workoutName" type="text" placeholder="Workout">
+
+    <input id="workoutLocation" type="text" placeholder="Location">
+
+    <select id="workoutType">
+      <option value="Strength" selected>Strength</option>
+      <option value="Cardio">Cardio</option>
+      <option value="Flexibility">Flexibility</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <div class="preset-row">
+      <button class="preset-button" id="workoutToday" type="button">
+        Today
+      </button>
+
+      <button class="preset-button" id="workoutTomorrow" type="button">
+        Tomorrow
+      </button>
+    </div>
+
+    <input id="workoutDate" type="date">
+
+    <input id="workoutStart" type="time">
+    <input id="workoutEnd" type="time">
+
+    <button class="save-button" id="workoutSave" type="button">
+      Add Workout
+    </button>
+  </div>
+
+  <div id="workoutList"></div>
 </section>
 
 
@@ -570,6 +936,108 @@ select {
 </section>
 
 
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="card modal-box">
+    <button class="modal-close" id="profileCancel" type="button" aria-label="Close">✕</button>
+
+    <h2>Profile</h2>
+
+    <div class="profile-preview" id="profilePreview">👤</div>
+
+    <label class="photo-button" for="profilePicInput">Choose Photo</label>
+    <input
+      id="profilePicInput"
+      type="file"
+      accept="image/*"
+      style="display:none"
+    >
+    <button class="photo-button remove" id="profilePicRemove" type="button">
+      Remove Photo
+    </button>
+
+    <input
+      id="profileNameInput"
+      type="text"
+      placeholder="Your name"
+      maxlength="30"
+    >
+
+    <button class="save-button" id="profileSave" type="button">
+      Save Profile / Settings
+    </button>
+
+    <div class="settings">
+      <h3 class="settings-title">Settings</h3>
+      <p class="settings-note">Settings save automatically.</p>
+
+      <div class="settings-heading">Show on my planner</div>
+    <label class="setting-row">
+      <span>✓ To-Do</span>
+      <input class="switch" type="checkbox" data-show="todo">
+    </label>
+    <label class="setting-row">
+      <span>📚 Homework</span>
+      <input class="switch" type="checkbox" data-show="homework">
+    </label>
+    <label class="setting-row">
+      <span>💼 Work</span>
+      <input class="switch" type="checkbox" data-show="work">
+    </label>
+    <label class="setting-row">
+      <span>⚽ Sports</span>
+      <input class="switch" type="checkbox" data-show="sports">
+    </label>
+    <label class="setting-row">
+      <span>🏋️ Workout</span>
+      <input class="switch" type="checkbox" data-show="workout">
+    </label>
+    <label class="setting-row">
+      <span>💵 Money</span>
+      <input class="switch" type="checkbox" data-show="money">
+    </label>
+
+      <div class="settings-heading">Appearance</div>
+    <label class="setting-row">
+      <span>🌙 Dark mode<span class="setting-sub">Black background with red and green buttons</span></span>
+      <input class="switch" type="checkbox" data-setting="dark">
+    </label>
+    <label class="setting-row">
+      <span>🕐 24-hour time</span>
+      <input class="switch" type="checkbox" data-setting="time24">
+    </label>
+    <label class="setting-row">
+      <span>🎉 Confetti &amp; animations</span>
+      <input class="switch" type="checkbox" data-setting="effects">
+    </label>
+
+      <div class="settings-heading">Home page</div>
+      <label class="setting-row">
+        <span>Upcoming work, sports &amp; workouts
+          <span class="setting-sub">How far ahead to show</span>
+        </span>
+        <select id="settingRange">
+          <option value="today">Today</option>
+          <option value="7">Next 7 days</option>
+          <option value="all">Everything</option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span>Show items with no due date
+          <span class="setting-sub">On the home page</span>
+        </span>
+        <input class="switch" type="checkbox" data-setting="showUndated">
+      </label>
+
+      <div class="settings-heading">Data</div>
+      <button class="danger-button" id="clearData" type="button">
+        Clear all planner data
+      </button>
+    </div>
+  </div>
+</div>
+
+
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
 
@@ -583,14 +1051,14 @@ select {
     To-Do
   </button>
 
-  <button class="tab-button" data-page="homework">
-    <span class="tab-icon">📚</span>
-    Homework
-  </button>
-
   <button class="tab-button" data-page="work">
     <span class="tab-icon">💼</span>
     Work
+  </button>
+
+  <button class="tab-button" data-page="sports">
+    <span class="tab-icon">⚽</span>
+    Sports
   </button>
 
   <button class="tab-button" data-page="money">
@@ -604,36 +1072,80 @@ select {
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-  /* =========================
-     DATA
-  ========================= */
-
-  let balance = Number(localStorage.getItem("balance")) || 0;
-
-  let transactions =
-    JSON.parse(localStorage.getItem("transactions") || "[]");
-
-  let tasks =
-    JSON.parse(localStorage.getItem("tasks") || "[]");
-
-  let homework =
-    JSON.parse(localStorage.getItem("homework") || "[]");
-
-  let work =
-    JSON.parse(localStorage.getItem("work") || "[]");
-
-
-  function saveAll() {
-    localStorage.setItem("balance", balance);
-    localStorage.setItem("transactions", JSON.stringify(transactions));
-    localStorage.setItem("tasks", JSON.stringify(tasks));
-    localStorage.setItem("homework", JSON.stringify(homework));
-    localStorage.setItem("work", JSON.stringify(work));
+  function $(id) {
+    return document.getElementById(id);
   }
 
 
   /* =========================
-     DATE / TIME
+     STORAGE
+     (safe: a bad or blocked
+     save never breaks the app)
+  ========================= */
+
+  function load(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value === null || value === undefined ? fallback : value;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function save(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      /* storage full or blocked: keep working in memory */
+    }
+  }
+
+  function loadArray(key) {
+    const value = load(key, []);
+    return Array.isArray(value) ? value : [];
+  }
+
+
+  /* =========================
+     SETTINGS
+  ========================= */
+
+  const defaultShow = {
+    todo: true,
+    homework: true,
+    work: true,
+    sports: true,
+    workout: true,
+    money: true
+  };
+
+  function loadSettings() {
+    const stored = load("settings", {});
+    const safe = stored && typeof stored === "object" ? stored : {};
+    const show = safe.show && typeof safe.show === "object" ? safe.show : {};
+
+    return {
+      show: Object.assign({}, defaultShow, show),
+      dark: !!safe.dark,
+      time24: !!safe.time24,
+      effects: safe.effects !== false,
+      showUndated: safe.showUndated !== false,
+      upcomingRange:
+        ["today", "7", "all"].indexOf(safe.upcomingRange) >= 0
+          ? safe.upcomingRange
+          : "all"
+    };
+  }
+
+  let settings = loadSettings();
+
+  function saveSettings() {
+    save("settings", settings);
+  }
+
+
+  /* =========================
+     DATE / TIME HELPERS
   ========================= */
 
   function getDateString(offsetDays) {
@@ -647,7 +1159,6 @@ document.addEventListener("DOMContentLoaded", function () {
     return year + "-" + month + "-" + day;
   }
 
-
   function formatDate(dateString) {
     if (!dateString) return "";
 
@@ -660,13 +1171,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-
   function formatTime(timeString) {
     if (!timeString) return "";
 
     const parts = timeString.split(":");
     let hour = Number(parts[0]);
     const minute = parts[1];
+
+    if (settings.time24) {
+      return String(hour).padStart(2, "0") + ":" + minute;
+    }
 
     const suffix = hour >= 12 ? "PM" : "AM";
 
@@ -679,17 +1193,40 @@ document.addEventListener("DOMContentLoaded", function () {
     return hour + ":" + minute + " " + suffix;
   }
 
+  function timeRange(item) {
+    if (!item.start && !item.end) return "";
+
+    return (
+      (item.start ? formatTime(item.start) : "") +
+      (item.start && item.end ? " – " : "") +
+      (item.end ? formatTime(item.end) : "")
+    );
+  }
+
+  function escapeHTML(value) {
+    return String(value === undefined || value === null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function joinLines(lines) {
+    return lines.filter(Boolean).join("<br>");
+  }
 
   function updateHeaderClock() {
     const now = new Date();
 
-    document.getElementById("headerTime").textContent =
+    $("headerTime").textContent =
       now.toLocaleTimeString(undefined, {
         hour: "numeric",
-        minute: "2-digit"
+        minute: "2-digit",
+        hour12: !settings.time24
       });
 
-    document.getElementById("headerDate").textContent =
+    $("headerDate").textContent =
       now.toLocaleDateString(undefined, {
         weekday: "short",
         month: "short",
@@ -697,47 +1234,41 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
-
   updateHeaderClock();
-  setInterval(updateHeaderClock, 1000);
+  setInterval(updateHeaderClock, 10000);
 
 
   /* =========================
      VISUAL HELPERS
   ========================= */
 
-  function findVisibleItem(selector) {
+  function findVisibleItem(uid) {
+    const selector = '[data-uid="' + uid + '"]';
     const activePage = document.querySelector(".page.active");
 
-    if (activePage) {
-      const visibleItem = activePage.querySelector(selector);
-
-      if (visibleItem) {
-        return visibleItem;
-      }
-    }
-
-    return document.querySelector(selector);
+    return (
+      (activePage && activePage.querySelector(selector)) ||
+      document.querySelector(selector)
+    );
   }
 
+  const confettiColors = [
+    "#ff5252", "#ffb300", "#2ecc71", "#29b6f6", "#ab47bc", "#ff80ab"
+  ];
 
   function createConfettiAtElement(element) {
-    if (!element) return;
+    if (!element || !settings.effects) return;
 
     const rect = element.getBoundingClientRect();
 
-    const pieces = 18;
-
-    for (let i = 0; i < pieces; i++) {
+    for (let i = 0; i < 18; i++) {
       const confetti = document.createElement("div");
 
       confetti.className = "confetti";
-
-      confetti.style.left =
-        (rect.left + rect.width / 2) + "px";
-
-      confetti.style.top =
-        (rect.top + rect.height / 2) + "px";
+      confetti.style.background =
+        confettiColors[Math.floor(Math.random() * confettiColors.length)];
+      confetti.style.left = (rect.left + rect.width / 2) + "px";
+      confetti.style.top = (rect.top + rect.height / 2) + "px";
 
       confetti.style.setProperty(
         "--x",
@@ -757,22 +1288,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-
   function showTrashAtElement(element) {
-    if (!element) return;
+    if (!element || !settings.effects) return;
 
     const rect = element.getBoundingClientRect();
-
     const trash = document.createElement("div");
 
     trash.className = "trash-animation";
     trash.textContent = "🗑️";
-
-    trash.style.left =
-      (rect.left + rect.width / 2 - 16) + "px";
-
-    trash.style.top =
-      (rect.top + rect.height / 2 - 16) + "px";
+    trash.style.left = (rect.left + rect.width / 2 - 16) + "px";
+    trash.style.top = (rect.top + rect.height / 2 - 16) + "px";
 
     document.body.appendChild(trash);
 
@@ -783,612 +1308,460 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
   /* =========================
-     TO-DO
+     LISTS
+     To-Do, Homework, Work, Sports and
+     Workout all share the same code.
+     Each one is described below.
+     homeMode "unfinished": every item not done
+     homeMode "upcoming": not done and today or later
   ========================= */
 
-  function addTask() {
-    const text =
-      document.getElementById("todoText").value.trim();
+  const lists = [
 
-    const date =
-      document.getElementById("todoDate").value;
+    {
+      store: "tasks",
+      prefix: "todo",
+      noun: "To-Do",
+      showKey: "todo",
+      wholePage: "todo",
+      listId: "tasksList",
+      homeId: "homeTasks",
+      emptyText: "No To-Do's Yet",
+      homeEmpty: "No unfinished To-Do's",
+      homeMode: "unfinished",
+      required: "text",
+      fields: {
+        todoText: "text",
+        todoDate: "date"
+      },
+      title: function (item) {
+        return item.text;
+      },
+      details: function (item) {
+        return item.date ? "Due: " + formatDate(item.date) : "No due date";
+      }
+    },
 
-    if (!text) return;
+    {
+      store: "homework",
+      prefix: "homework",
+      noun: "Homework",
+      showKey: "homework",
+      listId: "homeworkList",
+      homeId: "homeHomework",
+      emptyText: "No Homework Yet",
+      homeEmpty: "No unfinished Homework",
+      homeMode: "unfinished",
+      required: "assignment",
+      fields: {
+        homeworkAssignment: "assignment",
+        homeworkClass: "className",
+        homeworkDate: "date",
+        homeworkPriority: "priority"
+      },
+      title: function (item) {
+        return item.assignment;
+      },
+      details: function (item, onHome) {
+        return joinLines([
+          (item.className ? escapeHTML(item.className) + " • " : "") +
+            (item.date ? "Due: " + formatDate(item.date) : "No due date"),
+          onHome ? "" : "Priority: " + escapeHTML(item.priority)
+        ]);
+      }
+    },
 
-    tasks.push({
-      id: Date.now(),
-      text: text,
-      date: date,
-      done: false
-    });
+    {
+      store: "work",
+      prefix: "work",
+      noun: "Work",
+      showKey: "work",
+      listId: "workList",
+      homeId: "homeWork",
+      emptyText: "No Work Yet",
+      homeEmpty: "No upcoming Work",
+      homeMode: "upcoming",
+      required: "name",
+      fields: {
+        workName: "name",
+        workLocation: "location",
+        workDate: "date",
+        workStart: "start",
+        workEnd: "end"
+      },
+      title: function (item) {
+        return item.name;
+      },
+      details: function (item) {
+        return joinLines([
+          escapeHTML(item.location),
+          item.date ? formatDate(item.date) : "No date",
+          timeRange(item)
+        ]);
+      }
+    },
 
-    saveAll();
+    {
+      store: "sports",
+      prefix: "sports",
+      noun: "Sports",
+      showKey: "sports",
+      listId: "sportsList",
+      homeId: "homeSports",
+      emptyText: "No Sports Yet",
+      homeEmpty: "No upcoming Sports",
+      homeMode: "upcoming",
+      required: "name",
+      fields: {
+        sportsName: "name",
+        sportsLocation: "location",
+        sportsType: "type",
+        sportsDate: "date",
+        sportsStart: "start",
+        sportsEnd: "end"
+      },
+      title: function (item) {
+        return item.name;
+      },
+      details: function (item) {
+        return joinLines([
+          escapeHTML(item.type || "Practice") + " • " +
+            (item.date ? formatDate(item.date) : "No date"),
+          escapeHTML(item.location),
+          timeRange(item)
+        ]);
+      }
+    },
 
-    document.getElementById("todoText").value = "";
-    document.getElementById("todoDate").value = "";
-
-    document.getElementById("todoForm").classList.remove("open");
-    document.getElementById("todoToggle").textContent =
-      "+ Add To-Do";
-
-    renderAll();
-  }
-
-
-  function toggleTask(id) {
-    const task = tasks.find(function (item) {
-      return item.id === id;
-    });
-
-    if (!task) return;
-
-    if (!task.done) {
-      const element =
-        findVisibleItem('[data-task-id="' + id + '"]');
-
-      createConfettiAtElement(element);
+    {
+      store: "workouts",
+      prefix: "workout",
+      noun: "Workout",
+      showKey: "workout",
+      listId: "workoutList",
+      homeId: "homeWorkouts",
+      emptyText: "No Workouts Yet",
+      homeEmpty: "No upcoming Workouts",
+      homeMode: "upcoming",
+      required: "name",
+      fields: {
+        workoutName: "name",
+        workoutLocation: "location",
+        workoutType: "type",
+        workoutDate: "date",
+        workoutStart: "start",
+        workoutEnd: "end"
+      },
+      title: function (item) {
+        return item.name;
+      },
+      details: function (item) {
+        return joinLines([
+          escapeHTML(item.type || "Strength") + " • " +
+            (item.date ? formatDate(item.date) : "No date"),
+          escapeHTML(item.location),
+          timeRange(item)
+        ]);
+      }
     }
 
-    task.done = !task.done;
+  ];
 
-    saveAll();
-    renderAll();
+  lists.forEach(function (list) {
+    list.items = loadArray(list.store);
+  });
+
+
+  function persist(list) {
+    save(list.store, list.items);
   }
 
 
-  function deleteTask(id) {
-    const element =
-      findVisibleItem('[data-task-id="' + id + '"]');
+  /* Not done first, then by date (no date last), then by time */
+  function compareItems(a, b) {
+    if (!!a.done !== !!b.done) return a.done ? 1 : -1;
 
-    showTrashAtElement(element);
+    const dateA = a.date || "";
+    const dateB = b.date || "";
 
-    tasks = tasks.filter(function (item) {
-      return item.id !== id;
-    });
-
-    saveAll();
-
-    setTimeout(function () {
-      renderAll();
-    }, 200);
-  }
-
-
-  function renderTasks() {
-    const list = document.getElementById("tasksList");
-
-    if (tasks.length === 0) {
-      list.innerHTML =
-        '<div class="empty">No To-Do\'s Yet</div>';
-      return;
+    if (dateA !== dateB) {
+      if (!dateA) return 1;
+      if (!dateB) return -1;
+      return dateA < dateB ? -1 : 1;
     }
 
-    list.innerHTML = tasks.map(function (task) {
+    const startA = a.start || "";
+    const startB = b.start || "";
 
-      return `
-        <div
-          class="item ${task.done ? "completed" : ""}"
-          data-task-id="${task.id}"
-        >
-          <div class="item-row">
+    if (startA !== startB) return startA < startB ? -1 : 1;
 
-            <input
-              type="checkbox"
-              ${task.done ? "checked" : ""}
-              onchange="toggleTask(${task.id})"
-            >
+    return a.id - b.id;
+  }
 
-            <div class="item-content">
-              <div class="item-title">
-                ${escapeHTML(task.text)}
-              </div>
 
-              <div class="item-details">
-                ${task.date ? "Due: " + formatDate(task.date) : "No due date"}
-              </div>
+  function homeItems(list) {
+    const today = getDateString(0);
+
+    const lastDay = settings.upcomingRange === "all"
+      ? ""
+      : getDateString(
+          settings.upcomingRange === "today"
+            ? 0
+            : Number(settings.upcomingRange)
+        );
+
+    return list.items.filter(function (item) {
+      if (item.done) return false;
+
+      if (!item.date) return settings.showUndated;
+
+      if (list.homeMode === "upcoming") {
+        return item.date >= today && (!lastDay || item.date <= lastDay);
+      }
+
+      return true;
+    }).sort(compareItems);
+  }
+
+
+  function itemHTML(list, item, onHome) {
+    const uid = list.store + "-" + item.id;
+
+    return `
+      <div
+        class="item ${item.done ? "completed" : ""}"
+        data-uid="${uid}"
+      >
+        <div class="item-row">
+
+          <input
+            type="checkbox"
+            ${item.done ? "checked" : ""}
+            data-toggle="${uid}"
+            aria-label="Mark done"
+          >
+
+          <div class="item-content">
+            <div class="item-title">
+              ${escapeHTML(list.title(item))}
             </div>
 
+            <div class="item-details">
+              ${list.details(item, onHome)}
+            </div>
           </div>
 
-          <button
-            class="delete-button"
-            onclick="deleteTask(${task.id})"
-          >
+        </div>
+
+        ${onHome ? "" : `
+          <button class="delete-button" data-delete="${uid}">
             Delete
           </button>
-        </div>
-      `;
-
-    }).join("");
+        `}
+      </div>
+    `;
   }
 
 
-  /* =========================
-     HOMEWORK
-  ========================= */
+  function renderList(list) {
+    const items = list.items.slice().sort(compareItems);
 
-  function addHomework() {
-    const assignment =
-      document.getElementById("homeworkAssignment").value.trim();
+    $(list.listId).innerHTML = items.length
+      ? items.map(function (item) {
+          return itemHTML(list, item, false);
+        }).join("")
+      : '<div class="empty">' + list.emptyText + "</div>";
 
-    const className =
-      document.getElementById("homeworkClass").value.trim();
+    const homeList = homeItems(list);
 
-    const date =
-      document.getElementById("homeworkDate").value;
+    $(list.homeId).innerHTML = homeList.length
+      ? homeList.map(function (item) {
+          return itemHTML(list, item, true);
+        }).join("")
+      : '<div class="empty">' + list.homeEmpty + "</div>";
+  }
 
-    const priority =
-      document.getElementById("homeworkPriority").value;
 
-    if (!assignment) return;
+  function findEntry(uid) {
+    const split = uid.lastIndexOf("-");
+    const store = uid.slice(0, split);
+    const id = Number(uid.slice(split + 1));
 
-    homework.push({
-      id: Date.now(),
-      assignment: assignment,
-      className: className,
-      date: date,
-      priority: priority,
-      done: false
+    const list = lists.find(function (entry) {
+      return entry.store === store;
     });
 
-    saveAll();
+    if (!list) return null;
 
-    document.getElementById("homeworkAssignment").value = "";
-    document.getElementById("homeworkClass").value = "";
-    document.getElementById("homeworkDate").value = "";
-    document.getElementById("homeworkPriority").value = "Medium";
-
-    document.getElementById("homeworkForm").classList.remove("open");
-    document.getElementById("homeworkToggle").textContent =
-      "+ Add Homework";
-
-    renderAll();
-  }
-
-
-  function toggleHomework(id) {
-    const item = homework.find(function (entry) {
+    const item = list.items.find(function (entry) {
       return entry.id === id;
     });
 
-    if (!item) return;
+    return item ? { list: list, item: item } : null;
+  }
 
-    if (!item.done) {
-      const element =
-        findVisibleItem('[data-homework-id="' + id + '"]');
 
-      createConfettiAtElement(element);
+  function toggleItem(uid) {
+    const entry = findEntry(uid);
+
+    if (!entry) return;
+
+    if (!entry.item.done) {
+      createConfettiAtElement(findVisibleItem(uid));
     }
 
-    item.done = !item.done;
+    entry.item.done = !entry.item.done;
 
-    saveAll();
+    persist(entry.list);
     renderAll();
   }
 
 
-  function deleteHomework(id) {
-    const element =
-      findVisibleItem('[data-homework-id="' + id + '"]');
+  function deleteItem(uid) {
+    const entry = findEntry(uid);
 
-    showTrashAtElement(element);
+    if (!entry) return;
 
-    homework = homework.filter(function (item) {
-      return item.id !== id;
+    showTrashAtElement(findVisibleItem(uid));
+
+    entry.list.items = entry.list.items.filter(function (item) {
+      return item !== entry.item;
     });
 
-    saveAll();
+    persist(entry.list);
 
-    setTimeout(function () {
-      renderAll();
-    }, 200);
+    setTimeout(renderAll, 200);
   }
 
 
-  function renderHomework() {
-    const list =
-      document.getElementById("homeworkList");
+  function resetField(elementId) {
+    const element = $(elementId);
 
-    if (homework.length === 0) {
-      list.innerHTML =
-        '<div class="empty">No Homework Yet</div>';
+    if (element.tagName === "SELECT") {
+      const options = Array.from(element.options);
+
+      const index = options.findIndex(function (option) {
+        return option.defaultSelected;
+      });
+
+      element.selectedIndex = index >= 0 ? index : 0;
+    } else {
+      element.value = "";
+    }
+  }
+
+
+  function setFormOpen(list, open) {
+    $(list.prefix + "Form").classList.toggle("open", open);
+
+    $(list.prefix + "Toggle").textContent =
+      open ? "− Close " + list.noun : "+ Add " + list.noun;
+  }
+
+
+  function addItem(list) {
+    const item = { id: Date.now(), done: false };
+
+    Object.keys(list.fields).forEach(function (elementId) {
+      item[list.fields[elementId]] = $(elementId).value.trim();
+    });
+
+    if (!item[list.required]) return;
+
+    list.items.push(item);
+    persist(list);
+
+    Object.keys(list.fields).forEach(resetField);
+    setFormOpen(list, false);
+
+    renderAll();
+  }
+
+
+  function setupList(list) {
+    const form = $(list.prefix + "Form");
+
+    $(list.prefix + "Toggle").addEventListener("click", function () {
+      setFormOpen(list, !form.classList.contains("open"));
+    });
+
+    $(list.prefix + "Today").addEventListener("click", function () {
+      $(list.prefix + "Date").value = getDateString(0);
+    });
+
+    $(list.prefix + "Tomorrow").addEventListener("click", function () {
+      $(list.prefix + "Date").value = getDateString(1);
+    });
+
+    $(list.prefix + "Save").addEventListener("click", function () {
+      addItem(list);
+    });
+
+    form.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && event.target.tagName === "INPUT") {
+        event.preventDefault();
+        addItem(list);
+      }
+    });
+  }
+
+  lists.forEach(setupList);
+
+
+  /* One listener handles every checkbox and delete button */
+
+  document.addEventListener("change", function (event) {
+    const uid = event.target.getAttribute &&
+      event.target.getAttribute("data-toggle");
+
+    if (uid) toggleItem(uid);
+  });
+
+  document.addEventListener("click", function (event) {
+    const deleteButton = event.target.closest("[data-delete]");
+
+    if (deleteButton) {
+      deleteItem(deleteButton.getAttribute("data-delete"));
       return;
     }
 
-    list.innerHTML = homework.map(function (item) {
+    const transactionButton =
+      event.target.closest("[data-delete-transaction]");
 
-      return `
-        <div
-          class="item ${item.done ? "completed" : ""}"
-          data-homework-id="${item.id}"
-        >
-
-          <div class="item-row">
-
-            <input
-              type="checkbox"
-              ${item.done ? "checked" : ""}
-              onchange="toggleHomework(${item.id})"
-            >
-
-            <div class="item-content">
-
-              <div class="item-title">
-                ${escapeHTML(item.assignment)}
-              </div>
-
-              <div class="item-details">
-                ${item.className
-                  ? escapeHTML(item.className) + " • "
-                  : ""}
-                ${item.date
-                  ? "Due: " + formatDate(item.date)
-                  : "No due date"}
-                <br>
-                Priority: ${escapeHTML(item.priority)}
-              </div>
-
-            </div>
-
-          </div>
-
-          <button
-            class="delete-button"
-            onclick="deleteHomework(${item.id})"
-          >
-            Delete
-          </button>
-
-        </div>
-      `;
-
-    }).join("");
-  }
-
-
-  /* =========================
-     WORK
-  ========================= */
-
-  function addWork() {
-    const name =
-      document.getElementById("workName").value.trim();
-
-    const location =
-      document.getElementById("workLocation").value.trim();
-
-    const date =
-      document.getElementById("workDate").value;
-
-    const start =
-      document.getElementById("workStart").value;
-
-    const end =
-      document.getElementById("workEnd").value;
-
-    if (!name) return;
-
-    work.push({
-      id: Date.now(),
-      name: name,
-      location: location,
-      date: date,
-      start: start,
-      end: end,
-      done: false
-    });
-
-    saveAll();
-
-    document.getElementById("workName").value = "";
-    document.getElementById("workLocation").value = "";
-    document.getElementById("workDate").value = "";
-    document.getElementById("workStart").value = "";
-    document.getElementById("workEnd").value = "";
-
-    document.getElementById("workForm").classList.remove("open");
-    document.getElementById("workToggle").textContent =
-      "+ Add Work";
-
-    renderAll();
-  }
-
-
-  function toggleWork(id) {
-    const item = work.find(function (entry) {
-      return entry.id === id;
-    });
-
-    if (!item) return;
-
-    if (!item.done) {
-      const element =
-        findVisibleItem('[data-work-id="' + id + '"]');
-
-      createConfettiAtElement(element);
+    if (transactionButton) {
+      deleteTransaction(
+        Number(transactionButton.getAttribute("data-delete-transaction"))
+      );
     }
-
-    item.done = !item.done;
-
-    saveAll();
-    renderAll();
-  }
-
-
-  function deleteWork(id) {
-    const element =
-      findVisibleItem('[data-work-id="' + id + '"]');
-
-    showTrashAtElement(element);
-
-    work = work.filter(function (item) {
-      return item.id !== id;
-    });
-
-    saveAll();
-
-    setTimeout(function () {
-      renderAll();
-    }, 200);
-  }
-
-
-  function renderWork() {
-    const list =
-      document.getElementById("workList");
-
-    if (work.length === 0) {
-      list.innerHTML =
-        '<div class="empty">No Work Yet</div>';
-      return;
-    }
-
-    list.innerHTML = work.map(function (item) {
-
-      return `
-        <div
-          class="item ${item.done ? "completed" : ""}"
-          data-work-id="${item.id}"
-        >
-
-          <div class="item-row">
-
-            <input
-              type="checkbox"
-              ${item.done ? "checked" : ""}
-              onchange="toggleWork(${item.id})"
-            >
-
-            <div class="item-content">
-
-              <div class="item-title">
-                ${escapeHTML(item.name)}
-              </div>
-
-              <div class="item-details">
-                ${item.location
-                  ? escapeHTML(item.location) + "<br>"
-                  : ""}
-                ${item.date
-                  ? formatDate(item.date)
-                  : "No date"}
-                ${item.start || item.end
-                  ? "<br>" +
-                    (item.start
-                      ? formatTime(item.start)
-                      : "") +
-                    (item.start && item.end ? " – " : "") +
-                    (item.end
-                      ? formatTime(item.end)
-                      : "")
-                  : ""}
-              </div>
-
-            </div>
-
-          </div>
-
-          <button
-            class="delete-button"
-            onclick="deleteWork(${item.id})"
-          >
-            Delete
-          </button>
-
-        </div>
-      `;
-
-    }).join("");
-  }
-
-
-  /* =========================
-     HOME RENDER
-  ========================= */
-
-  function renderHome() {
-
-    const homeTasks =
-      document.getElementById("homeTasks");
-
-    const unfinishedTasks =
-      tasks.filter(function (item) {
-        return !item.done;
-      });
-
-    if (unfinishedTasks.length === 0) {
-      homeTasks.innerHTML =
-        '<div class="empty">No unfinished To-Do\'s</div>';
-    } else {
-      homeTasks.innerHTML =
-        unfinishedTasks.map(function (task) {
-
-          return `
-            <div
-              class="item"
-              data-task-id="${task.id}"
-            >
-
-              <div class="item-row">
-
-                <input
-                  type="checkbox"
-                  onchange="toggleTask(${task.id})"
-                >
-
-                <div class="item-content">
-                  <div class="item-title">
-                    ${escapeHTML(task.text)}
-                  </div>
-
-                  <div class="item-details">
-                    ${task.date
-                      ? "Due: " + formatDate(task.date)
-                      : "No due date"}
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
-          `;
-
-        }).join("");
-    }
-
-
-    const homeHomework =
-      document.getElementById("homeHomework");
-
-    const unfinishedHomework =
-      homework.filter(function (item) {
-        return !item.done;
-      });
-
-    if (unfinishedHomework.length === 0) {
-      homeHomework.innerHTML =
-        '<div class="empty">No unfinished Homework</div>';
-    } else {
-      homeHomework.innerHTML =
-        unfinishedHomework.map(function (item) {
-
-          return `
-            <div
-              class="item"
-              data-homework-id="${item.id}"
-            >
-
-              <div class="item-row">
-
-                <input
-                  type="checkbox"
-                  onchange="toggleHomework(${item.id})"
-                >
-
-                <div class="item-content">
-
-                  <div class="item-title">
-                    ${escapeHTML(item.assignment)}
-                  </div>
-
-                  <div class="item-details">
-                    ${item.className
-                      ? escapeHTML(item.className) + " • "
-                      : ""}
-                    ${item.date
-                      ? "Due: " + formatDate(item.date)
-                      : "No due date"}
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-          `;
-
-        }).join("");
-    }
-
-
-    const homeWork =
-      document.getElementById("homeWork");
-
-    const unfinishedWork =
-      work.filter(function (item) {
-        return !item.done;
-      });
-
-    if (unfinishedWork.length === 0) {
-      homeWork.innerHTML =
-        '<div class="empty">No unfinished Work</div>';
-    } else {
-      homeWork.innerHTML =
-        unfinishedWork.map(function (item) {
-
-          return `
-            <div
-              class="item"
-              data-work-id="${item.id}"
-            >
-
-              <div class="item-row">
-
-                <input
-                  type="checkbox"
-                  onchange="toggleWork(${item.id})"
-                >
-
-                <div class="item-content">
-
-                  <div class="item-title">
-                    ${escapeHTML(item.name)}
-                  </div>
-
-                  <div class="item-details">
-                    ${item.location
-                      ? escapeHTML(item.location) + "<br>"
-                      : ""}
-                    ${item.date
-                      ? formatDate(item.date)
-                      : "No date"}
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-          `;
-
-        }).join("");
-    }
-  }
+  });
 
 
   /* =========================
      MONEY
+     (balance is always the total
+     of the transactions)
   ========================= */
 
+  let transactions = loadArray("transactions");
+
+  function formatMoney(amount) {
+    return (amount < 0 ? "-" : "") + "$" + Math.abs(amount).toFixed(2);
+  }
+
+  function getBalance() {
+    const total = transactions.reduce(function (sum, item) {
+      return sum + (item.type === "income" ? item.amount : -item.amount);
+    }, 0);
+
+    return Math.round(total * 100) / 100;
+  }
+
   function addTransaction() {
+    const amount = Number($("transactionAmount").value);
+    const type = $("transactionType").value;
+    const description = $("transactionDescription").value.trim();
 
-    const amount =
-      Number(document.getElementById("transactionAmount").value);
-
-    const type =
-      document.getElementById("transactionType").value;
-
-    const description =
-      document.getElementById("transactionDescription")
-        .value.trim();
-
-    if (!amount) return;
-
-    if (type === "income") {
-      balance += amount;
-    } else {
-      balance -= amount;
-    }
+    if (!Number.isFinite(amount) || amount <= 0) return;
 
     transactions.unshift({
       id: Date.now(),
@@ -1397,277 +1770,407 @@ document.addEventListener("DOMContentLoaded", function () {
       description: description
     });
 
-    saveAll();
+    save("transactions", transactions);
 
-    document.getElementById("transactionAmount").value = "";
-    document.getElementById("transactionDescription").value = "";
-
-    document.getElementById("transactionForm")
-      .classList.remove("open");
-
-    document.getElementById("transactionToggle")
-      .textContent = "+ Transaction";
+    $("transactionAmount").value = "";
+    $("transactionDescription").value = "";
+    $("transactionForm").classList.remove("open");
+    $("transactionToggle").textContent = "+ Transaction";
 
     renderMoney();
   }
 
+  function deleteTransaction(id) {
+    transactions = transactions.filter(function (item) {
+      return item.id !== id;
+    });
+
+    save("transactions", transactions);
+    renderMoney();
+  }
 
   function renderMoney() {
-
-    document.getElementById("balanceDisplay")
-      .textContent =
-      "$" + balance.toFixed(2);
-
-
-    const list =
-      document.getElementById("transactionsList");
+    $("balanceDisplay").textContent = formatMoney(getBalance());
 
     if (transactions.length === 0) {
-      list.innerHTML =
+      $("transactionsList").innerHTML =
         '<div class="empty">No Transactions Yet</div>';
       return;
     }
 
-    list.innerHTML =
-      transactions.map(function (transaction) {
+    $("transactionsList").innerHTML = transactions.map(function (item) {
+      const isIncome = item.type === "income";
+      const date = new Date(item.id);
 
-        const sign =
-          transaction.type === "income"
-            ? "+"
-            : "-";
+      return `
+        <div class="transaction">
 
-        const className =
-          transaction.type === "income"
-            ? "money-in"
-            : "money-out";
-
-        return `
-          <div class="transaction">
-
-            <div class="transaction-description">
-              ${escapeHTML(
-                transaction.description || "Transaction"
-              )}
-            </div>
-
-            <div class="transaction-meta ${className}">
-              ${sign}$${transaction.amount.toFixed(2)}
-            </div>
-
+          <div class="transaction-description">
+            ${escapeHTML(item.description || "Transaction")}
           </div>
-        `;
 
-      }).join("");
+          <div class="transaction-meta">
+            <span class="${isIncome ? "money-in" : "money-out"}">
+              ${isIncome ? "+" : "-"}$${Number(item.amount).toFixed(2)}
+            </span>
+            ${isNaN(date) ? "" : " • " + date.toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric"
+            })}
+          </div>
+
+          <button
+            class="delete-button"
+            data-delete-transaction="${item.id}"
+          >
+            Delete
+          </button>
+
+        </div>
+      `;
+    }).join("");
   }
 
+  $("transactionSave").addEventListener("click", addTransaction);
+
+  $("transactionForm").addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && event.target.tagName === "INPUT") {
+      event.preventDefault();
+      addTransaction();
+    }
+  });
+
+  $("balanceToggle").addEventListener("click", function () {
+    $("balanceDropdown").classList.toggle("open");
+  });
+
+  $("transactionToggle").addEventListener("click", function () {
+    const open = $("transactionForm").classList.toggle("open");
+
+    this.textContent = open ? "− Close Transaction" : "+ Transaction";
+  });
+
+  $("historyToggle").addEventListener("click", function () {
+    const open = $("historyDropdown").classList.toggle("open");
+
+    this.textContent = open ? "− Transaction History" : "Transaction History";
+  });
+
 
   /* =========================
-     ESCAPE HTML
+     PROFILE
   ========================= */
 
-  function escapeHTML(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+  let profile = load("profile", {});
+
+  if (!profile || typeof profile !== "object") {
+    profile = {};
   }
 
+  let pendingPic;
 
-  /* =========================
-     FORM TOGGLES
-  ========================= */
+  function setAvatar(element, pic) {
+    if (pic) {
+      element.style.backgroundImage = 'url("' + pic + '")';
+      element.textContent = "";
+    } else {
+      element.style.backgroundImage = "";
+      element.textContent = "👤";
+    }
+  }
 
-  document.getElementById("todoToggle")
-    .addEventListener("click", function () {
+  function renderProfile() {
+    $("profileName").textContent = profile.name || "Profile";
+    setAvatar($("profileAvatar"), profile.pic);
+  }
 
-      const form =
-        document.getElementById("todoForm");
+  function openProfile() {
+    pendingPic = undefined;
 
-      form.classList.toggle("open");
+    $("profileNameInput").value = profile.name || "";
+    setAvatar($("profilePreview"), profile.pic);
 
-      this.textContent =
-        form.classList.contains("open")
-          ? "− Close To-Do"
-          : "+ Add To-Do";
+    $("profileModal").classList.add("open");
+  }
+
+  function closeProfile() {
+    $("profileModal").classList.remove("open");
+    resetClearButton();
+  }
+
+  function saveProfile() {
+    profile.name = $("profileNameInput").value.trim();
+
+    if (pendingPic !== undefined) {
+      profile.pic = pendingPic;
+    }
+
+    save("profile", profile);
+
+    renderProfile();
+    closeProfile();
+  }
+
+  function resizeImage(file, callback) {
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      const img = new Image();
+
+      img.onload = function () {
+        const size = 256;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+
+        canvas
+          .getContext("2d")
+          .drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+        callback(canvas.toDataURL("image/jpeg", 0.85));
+      };
+
+      img.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  $("profileButton").addEventListener("click", openProfile);
+  $("profileCancel").addEventListener("click", closeProfile);
+  $("profileSave").addEventListener("click", saveProfile);
+
+  $("profileModal").addEventListener("click", function (event) {
+    if (event.target === this) {
+      closeProfile();
+    }
+  });
+
+  $("profileNameInput").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      saveProfile();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      closeProfile();
+    }
+  });
+
+  $("profilePicInput").addEventListener("change", function () {
+    const file = this.files && this.files[0];
+
+    if (!file) return;
+
+    const input = this;
+
+    resizeImage(file, function (dataUrl) {
+      pendingPic = dataUrl;
+      setAvatar($("profilePreview"), dataUrl);
+      input.value = "";
     });
+  });
 
-
-  document.getElementById("homeworkToggle")
-    .addEventListener("click", function () {
-
-      const form =
-        document.getElementById("homeworkForm");
-
-      form.classList.toggle("open");
-
-      this.textContent =
-        form.classList.contains("open")
-          ? "− Close Homework"
-          : "+ Add Homework";
-    });
-
-
-  document.getElementById("workToggle")
-    .addEventListener("click", function () {
-
-      const form =
-        document.getElementById("workForm");
-
-      form.classList.toggle("open");
-
-      this.textContent =
-        form.classList.contains("open")
-          ? "− Close Work"
-          : "+ Add Work";
-    });
-
-
-  /* =========================
-     DATE PRESETS
-  ========================= */
-
-  document.getElementById("todoToday")
-    .addEventListener("click", function () {
-      document.getElementById("todoDate").value =
-        getDateString(0);
-    });
-
-  document.getElementById("todoTomorrow")
-    .addEventListener("click", function () {
-      document.getElementById("todoDate").value =
-        getDateString(1);
-    });
-
-
-  document.getElementById("homeworkToday")
-    .addEventListener("click", function () {
-      document.getElementById("homeworkDate").value =
-        getDateString(0);
-    });
-
-  document.getElementById("homeworkTomorrow")
-    .addEventListener("click", function () {
-      document.getElementById("homeworkDate").value =
-        getDateString(1);
-    });
-
-
-  document.getElementById("workToday")
-    .addEventListener("click", function () {
-      document.getElementById("workDate").value =
-        getDateString(0);
-    });
-
-  document.getElementById("workTomorrow")
-    .addEventListener("click", function () {
-      document.getElementById("workDate").value =
-        getDateString(1);
-    });
-
-
-  /* =========================
-     SAVE BUTTONS
-  ========================= */
-
-  document.getElementById("todoSave")
-    .addEventListener("click", addTask);
-
-  document.getElementById("homeworkSave")
-    .addEventListener("click", addHomework);
-
-  document.getElementById("workSave")
-    .addEventListener("click", addWork);
-
-  document.getElementById("transactionSave")
-    .addEventListener("click", addTransaction);
-
-
-  /* =========================
-     MONEY DROPDOWNS
-  ========================= */
-
-  document.getElementById("balanceToggle")
-    .addEventListener("click", function () {
-
-      const dropdown =
-        document.getElementById("balanceDropdown");
-
-      dropdown.classList.toggle("open");
-    });
-
-
-  document.getElementById("transactionToggle")
-    .addEventListener("click", function () {
-
-      const dropdown =
-        document.getElementById("transactionForm");
-
-      dropdown.classList.toggle("open");
-
-      this.textContent =
-        dropdown.classList.contains("open")
-          ? "− Close Transaction"
-          : "+ Transaction";
-    });
-
-
-  document.getElementById("historyToggle")
-    .addEventListener("click", function () {
-
-      const dropdown =
-        document.getElementById("historyDropdown");
-
-      dropdown.classList.toggle("open");
-
-      this.textContent =
-        dropdown.classList.contains("open")
-          ? "− Transaction History"
-          : "Transaction History";
-    });
+  $("profilePicRemove").addEventListener("click", function () {
+    pendingPic = "";
+    setAvatar($("profilePreview"), "");
+  });
 
 
   /* =========================
      TAB NAVIGATION
-     ========================= */
+  ========================= */
 
-  const tabButtons =
-    document.querySelectorAll(".tab-button");
+  const tabButtons = document.querySelectorAll(".tab-button");
+  const pages = document.querySelectorAll(".page");
 
-  const pages =
-    document.querySelectorAll(".page");
-
-
-  tabButtons.forEach(function (button) {
-
-    button.addEventListener("click", function () {
-
-      const pageName =
-        button.getAttribute("data-page");
-
-      pages.forEach(function (page) {
-        page.classList.remove("active");
-      });
-
-      const selectedPage =
-        document.getElementById(pageName);
-
-      if (selectedPage) {
-        selectedPage.classList.add("active");
-      }
-
-      tabButtons.forEach(function (tab) {
-        tab.classList.remove("active");
-      });
-
-      button.classList.add("active");
-
-      renderAll();
-
-      window.scrollTo(0, 0);
+  function showPage(name) {
+    pages.forEach(function (page) {
+      page.classList.remove("active");
     });
 
+    const selectedPage = $(name);
+
+    if (selectedPage) {
+      selectedPage.classList.add("active");
+    }
+
+    tabButtons.forEach(function (tab) {
+      tab.classList.toggle(
+        "active",
+        tab.getAttribute("data-page") === name
+      );
+    });
+
+    renderAll();
+
+    window.scrollTo(0, 0);
+  }
+
+  tabButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      showPage(button.getAttribute("data-page"));
+    });
+  });
+
+
+  /* =========================
+     SETTINGS SCREEN
+  ========================= */
+
+  /* Which sections live on which tab */
+  const pageGroups = {
+    todo: ["todo"],
+    work: ["homework", "work"],
+    sports: ["sports", "workout"],
+    money: ["money"]
+  };
+
+  function setHidden(element, hidden) {
+    if (element) {
+      element.classList.toggle("setting-hidden", hidden);
+    }
+  }
+
+  function syncSettingsControls() {
+    document.querySelectorAll("[data-show]").forEach(function (box) {
+      box.checked = !!settings.show[box.getAttribute("data-show")];
+    });
+
+    document.querySelectorAll("[data-setting]").forEach(function (box) {
+      box.checked = !!settings[box.getAttribute("data-setting")];
+    });
+
+    $("settingRange").value = settings.upcomingRange;
+  }
+
+  function applySettings() {
+    document.documentElement.classList.toggle("dark", settings.dark);
+
+    lists.forEach(function (list) {
+      const hidden = !settings.show[list.showKey];
+      const homeBox = $(list.homeId);
+
+      setHidden(homeBox, hidden);
+      setHidden(homeBox.previousElementSibling, hidden);
+
+      if (list.wholePage) return;
+
+      const toggle = $(list.prefix + "Toggle");
+
+      setHidden(toggle.previousElementSibling, hidden);
+      setHidden(toggle, hidden);
+      setHidden($(list.prefix + "Form"), hidden);
+      setHidden($(list.listId), hidden);
+    });
+
+    Object.keys(pageGroups).forEach(function (page) {
+      const visible = pageGroups[page].some(function (key) {
+        return settings.show[key];
+      });
+
+      setHidden($(page), !visible);
+
+      setHidden(
+        document.querySelector('[data-page="' + page + '"]'),
+        !visible
+      );
+    });
+
+    /* Tab titles follow what is switched on */
+    function pageTitle(keys, names) {
+      return keys.map(function (key, index) {
+        return settings.show[key] ? names[index] : "";
+      }).filter(Boolean).join(" & ");
+    }
+
+    $("workTitle").textContent =
+      pageTitle(["homework", "work"], ["Homework", "Work"]) ||
+      "Homework & Work";
+
+    $("sportsTitle").textContent =
+      pageTitle(["sports", "workout"], ["Sports", "Workout"]) ||
+      "Sports & Workout";
+
+    const activePage = document.querySelector(".page.active");
+
+    if (activePage && activePage.classList.contains("setting-hidden")) {
+      showPage("home");
+    }
+
+    syncSettingsControls();
+    updateHeaderClock();
+    renderAll();
+  }
+
+  document.querySelectorAll("[data-show]").forEach(function (box) {
+    box.addEventListener("change", function () {
+      settings.show[box.getAttribute("data-show")] = box.checked;
+      saveSettings();
+      applySettings();
+    });
+  });
+
+  document.querySelectorAll("[data-setting]").forEach(function (box) {
+    box.addEventListener("change", function () {
+      settings[box.getAttribute("data-setting")] = box.checked;
+      saveSettings();
+      applySettings();
+    });
+  });
+
+  $("settingRange").addEventListener("change", function () {
+    settings.upcomingRange = this.value;
+    saveSettings();
+    applySettings();
+  });
+
+
+  /* Clear all data: tap twice (no pop-up needed) */
+
+  let clearTimer;
+
+  function resetClearButton() {
+    clearTimeout(clearTimer);
+
+    const button = $("clearData");
+
+    button.classList.remove("confirming");
+    button.textContent = "Clear all planner data";
+  }
+
+  $("clearData").addEventListener("click", function () {
+    if (!this.classList.contains("confirming")) {
+      this.classList.add("confirming");
+      this.textContent = "Tap again to delete everything";
+
+      clearTimer = setTimeout(resetClearButton, 4000);
+      return;
+    }
+
+    lists.forEach(function (list) {
+      list.items = [];
+      persist(list);
+    });
+
+    transactions = [];
+    save("transactions", transactions);
+
+    try {
+      localStorage.removeItem("balance");
+    } catch (error) {
+      /* ignore */
+    }
+
+    resetClearButton();
+    renderAll();
   });
 
 
@@ -1676,34 +2179,26 @@ document.addEventListener("DOMContentLoaded", function () {
   ========================= */
 
   function renderAll() {
-    renderHome();
-    renderTasks();
-    renderHomework();
-    renderWork();
+    lists.forEach(renderList);
     renderMoney();
   }
 
-
-  /* =========================
-     MAKE FUNCTIONS AVAILABLE
-     TO CHECKBOXES / BUTTONS
-  ========================= */
-
-  window.toggleTask = toggleTask;
-  window.deleteTask = deleteTask;
-
-  window.toggleHomework = toggleHomework;
-  window.deleteHomework = deleteHomework;
-
-  window.toggleWork = toggleWork;
-  window.deleteWork = deleteWork;
+  /* Refresh when you come back to the page, so "upcoming"
+     is right after midnight */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) {
+      updateHeaderClock();
+      renderAll();
+    }
+  });
 
 
   /* =========================
      START APP
   ========================= */
 
-  renderAll();
+  renderProfile();
+  applySettings();
 
 });
 </script>
